@@ -135,16 +135,18 @@ export const mountSonic = (container, ctx) => {
         const scene = new THREE.Scene();
 
         /*
-         * 相机：贴地往前看的「俯冲」视角。
+         * 相机：从上方斜俯视（用户 2026-11-28 要求：默认不要平的，从上面看、斜一点）。
          *
-         * ★ 别把机位抬高，也别拉远 —— 这个距离是调好的，用户认可了当前构图。
+         * 原版是「趴在地平线上看地形」—— 相机 y≈2.2 / z≈13，target 在 y≈-5.2，
+         * 俯角只有十几度，画面几乎是平的。
          *
-         * 相机在 y≈2.2、z≈13 偏后，target 落在 y≈-5.2 的地形中段，
-         * 俯角只有十几度 —— 这就是原版那个「趴在地平线上看地形」的机位。
+         * 这里只改**角度**不改距离：target (0,-5.2,-7) 不动，相机沿球面转到俯角 35°
+         * （y≈7.4 / z≈10.9），到 target 的距离仍是 ≈21.9 —— 地形占屏比例和原来一致，
+         * 只是从上面斜着看下去。OrbitStage 的俯角上限是 52°，35° 还在可拖范围内。
          */
         const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
         const terrainTarget = new THREE.Vector3(0, -5.2, -7);
-        camera.position.set(0, 2.2, 13);
+        camera.position.set(0, 7.4, 10.9);
         camera.lookAt(terrainTarget);
 
         const sonicTheme = deriveTheme(theme.primaryColor, theme.secondaryColor, theme.accentColor);
@@ -267,8 +269,8 @@ export const mountSonic = (container, ctx) => {
         /* ---------- 视口 ---------- */
         const stage = new OrbitStage(camera, {
             /*
-             * 距离要和上面那个机位对得上：相机 (0,2.2,13) 到 target (0,-5.2,-7)
-             * 的实际距离约 21.9。写成 30 会让 OrbitStage 以为基准更远，
+             * 距离要和上面那个机位对得上：相机 (0,7.4,10.9) 到 target (0,-5.2,-7)
+             * 的实际距离仍是 ≈21.9（换的是角度不是距离）。写成 30 会让 OrbitStage 以为基准更远，
              * 一拖动镜头就整体后退，画面突然缩小。
              */
             distance: camera.position.distanceTo(terrainTarget),
