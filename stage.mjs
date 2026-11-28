@@ -1,15 +1,15 @@
 // public/mods/builtin/sonic-bg/stage.mjs
 // 音域回响（Sonic Topography）：一片由数万根发光柱子组成的地形，
 // 8 个频段分别推动不同的起伏形态，低频起时中心的柱子整片抬起来。
-// 逐字移植自 ck 社区版 src/components/visualizer/backgrounds/sonic/SonicBackground.tsx，
+// 逐字移植自 Folia 社区版 src/components/visualizer/backgrounds/sonic/SonicBackground.tsx，
 // React 壳换成 folium 背景挂载（适配点与 particles3d/stage.mjs 相同）：
 //   · props ← ctx.getSettings()/getTheme()，paused ← ctx.isPaused()
-//     （★ ck 里 paused 在 effect 依赖里 —— 暂停会重建整片地形，这里照做，暂停进重建快照）
-//   · audioBands（ck 的 0..255 MotionValue）← ctx.audio.getBands()（0..1），
+//     （★ 社区版 里 paused 在 effect 依赖里 —— 暂停会重建整片地形，这里照做，暂停进重建快照）
+//   · audioBands（社区版 的 0..255 MotionValue）← ctx.audio.getBands()（0..1），
 //     bass/mid/treble 对应，非有限值当作「无信号」
 //   · 帧循环 ← ctx.onFrame，尺寸 ← ctx.onResize
 //   · quality：folium 背景拿不到宿主的性能挡位，固定走 balanced（160 格上限，同手机默认）
-//   · 陀螺仪开关实时读设置（同 ck 每帧查 store），不参与重建
+//   · 陀螺仪开关实时读设置（同 社区版 每帧查 store），不参与重建
 //
 // 移植自 Mineradio 的 sonic-topography-preset.js。只搬地形本体与漂浮方块，
 // 不搬流星 / 拖尾（那两样是随机装饰，和音乐关系很弱，只多两倍 draw call）。
@@ -90,7 +90,7 @@ export const mountSonic = (container, ctx) => {
 
     let session = null;
 
-    /** 参与重建快照的输入（= ck 的 effect 依赖表，含 paused）。 */
+    /** 参与重建快照的输入（= 社区版 的 effect 依赖表，含 paused）。 */
     const snapshotKey = () => {
         const s = ctx.getSettings();
         const theme = ctx.getTheme();
@@ -122,7 +122,7 @@ export const mountSonic = (container, ctx) => {
         const glow = knob(s.glow, SONIC_DEFAULT_GLOW);
         const smoothness = knob(s.smoothness, SONIC_DEFAULT_SMOOTHNESS);
         const sharpness = knob(s.sharpness, SONIC_DEFAULT_SHARPNESS);
-        /* ck 的 paused 在 effect 依赖里：这里也从重建快照取，快照变了才重建。 */
+        /* 社区版 的 paused 在 effect 依赖里：这里也从重建快照取，快照变了才重建。 */
         const paused = ctx.isPaused();
 
         const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });

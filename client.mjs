@@ -1,5 +1,5 @@
 // public/mods/builtin/sonic-bg/client.mjs
-// 音域回响背景（自 ck 社区版 sonic 像素级移植，上游 Mineradio sonic-topography）：
+// 音域回响背景（自 Folia 社区版 sonic 像素级移植，上游 Mineradio sonic-topography）：
 // 数万根发光柱子组成的地形，8 个频段驱动不同起伏形态，低频上升沿打涟漪，
 // 漂浮方块随低频脉冲呼吸；轨道相机拖动转视角、双击回正，陀螺仪视差（默认关）。
 // three 与 OrbitControls 随包 vendor（模组客户端无法解析裸包名）。
@@ -70,7 +70,7 @@ export default function activate(folium) {
     folium.registries.backgrounds.register({
         id: 'sonic',
         label: { 'zh-CN': '音域回响', en: 'Sonic Resonance' },
-        // 与 ck 社区版的排序一致（sora 50 · particles 55 · sonic 58）。
+        // 与 Folia 社区版的排序一致（sora 50 · particles 55 · sonic 58）。
         order: 58,
         mount: (container, ctx) => mountSonic(container, ctx),
         settings,
