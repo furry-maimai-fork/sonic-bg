@@ -132,7 +132,14 @@ export const mountSonic = (container, ctx) => {
         /* 社区版 的 paused 在 effect 依赖里：这里也从重建快照取，快照变了才重建。 */
         const paused = ctx.isPaused();
 
-        const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+        /*
+         * 抗锯齿 + 按设备像素渲染。
+         *
+         * 以前是 antialias:false 且固定 1x 渲染，再放大到 mirror 的 dpr 尺寸：
+         * 漂浮小方块的硬边在放大时就会「一闪一闪」地抖（尤其镜头缓慢移动时）。
+         * 现在 MSAA 打开，并按 dpr 出图，和 mirror 的分辨率一致，边缘不再被二次放大。
+         */
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setClearColor(0x000000, 0);
         renderer.setPixelRatio(1);
         const canvas = renderer.domElement;
@@ -284,6 +291,7 @@ export const mountSonic = (container, ctx) => {
             const width = Math.max(1, Math.round(rect.width));
             const height = Math.max(1, Math.round(rect.height));
             const dpr = Math.min(2, window.devicePixelRatio || 1);
+            renderer.setPixelRatio(dpr);
             renderer.setSize(width, height, false);
             mirror.width = Math.max(1, Math.round(width * dpr));
             mirror.height = Math.max(1, Math.round(height * dpr));
